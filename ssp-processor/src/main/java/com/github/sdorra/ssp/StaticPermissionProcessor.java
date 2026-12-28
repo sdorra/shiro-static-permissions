@@ -45,7 +45,7 @@ import java.util.Set;
  *
  * @author Sebastian Sdorra
  */
-@SupportedAnnotationTypes("*")
+@SupportedAnnotationTypes("com.github.sdorra.ssp.StaticPermissions")
 @MetaInfServices(Processor.class)
 @SuppressWarnings({"Since16"})
 @SupportedSourceVersion(SourceVersion.RELEASE_8)

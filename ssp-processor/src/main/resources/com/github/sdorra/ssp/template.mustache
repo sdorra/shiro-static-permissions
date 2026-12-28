@@ -40,6 +40,9 @@ public final class {{className}} {
 
   /** permission type */
   private static final String TYPE = "{{type}}";
+  {{#idEncoder}}
+  private static final com.github.sdorra.ssp.PermissionIdEncoder ID_ENCODER = new {{.}}();
+  {{/idEncoder}}
   {{#globalPermissions}}
 
   /** {{name}} permission */
@@ -85,7 +88,7 @@ public final class {{className}} {
    * @return permission check for {{name}} action
    */
   public static PermissionCheck {{name}}(String id) {
-    return check(ACTION_{{constant}}.concat(Constants.SEPARATOR).concat(id), createPermissionCheckWrapper("{{name}}", id, {{constant}}_GUARD));
+    return check(ACTION_{{constant}}.concat(Constants.SEPARATOR).concat({{#idEncoder}}ID_ENCODER.encode(id){{/idEncoder}}{{^idEncoder}}id{{/idEncoder}}), createPermissionCheckWrapper("{{name}}", id, {{constant}}_GUARD));
   }
 
   /**
@@ -96,7 +99,7 @@ public final class {{className}} {
    * @return permission check for {{name}} action
    */
   public static PermissionCheck {{name}}({{permissionObject}} item) {
-    return check(ACTION_{{constant}}.concat(Constants.SEPARATOR).concat(item.getId()), createPermissionCheckWrapper("{{name}}", item, {{constant}}_GUARD));
+    return check(ACTION_{{constant}}.concat(Constants.SEPARATOR).concat({{#idEncoder}}ID_ENCODER.encode(item.getId()){{/idEncoder}}{{^idEncoder}}item.getId(){{/idEncoder}}), createPermissionCheckWrapper("{{name}}", item, {{constant}}_GUARD));
   }
 
   /**
@@ -130,7 +133,7 @@ public final class {{className}} {
    * @return permission check for a custom action
    */
    public static PermissionCheck custom(String customAction, String id) {
-     return check(customAction.concat(Constants.SEPARATOR).concat(id), createPermissionCheckWrapper(customAction, id, __CUSTOM_GUARD));
+     return check(customAction.concat(Constants.SEPARATOR).concat({{#idEncoder}}ID_ENCODER.encode(id){{/idEncoder}}{{^idEncoder}}id{{/idEncoder}}), createPermissionCheckWrapper(customAction, id, __CUSTOM_GUARD));
    }
 
   /**
@@ -142,7 +145,7 @@ public final class {{className}} {
    * @return permission check for custom action
    */
    public static PermissionCheck custom(String customAction, {{permissionObject}} item) {
-     return check(customAction.concat(Constants.SEPARATOR).concat(item.getId()), createPermissionCheckWrapper(customAction, item, __CUSTOM_GUARD));
+     return check(customAction.concat(Constants.SEPARATOR).concat({{#idEncoder}}ID_ENCODER.encode(item.getId()){{/idEncoder}}{{^idEncoder}}item.getId(){{/idEncoder}}), createPermissionCheckWrapper(customAction, item, __CUSTOM_GUARD));
    }
 
   /**
@@ -179,7 +182,7 @@ public final class {{className}} {
 
   private static PermissionActionCheck<{{permissionObject}}> actionCheck(String action, PermissionGuard<{{permissionObject}}> guard) {
     PermissionActionCheckInterceptor<{{permissionObject}}> interceptor = guard.intercept(action);
-    return new PermissionActionCheck<>(TYPE.concat(Constants.SEPARATOR).concat(action), interceptor);
+    return new PermissionActionCheck<>(TYPE.concat(Constants.SEPARATOR).concat(action), interceptor{{#idEncoder}}, ID_ENCODER{{/idEncoder}});
   }
 
   private static PermissionCheck check(String permission, PermissionCheckInterceptorWrapper wrapper) {

@@ -90,4 +90,12 @@ public @interface StaticPermissions {
    * @return additional guards
    */
   Guard[] guards() default {};
+
+  /**
+   * Optionally encodes object IDs when constructing instance permission strings.
+   * The encoder must have an accessible no-argument constructor.
+   *
+   * @return the encoder implementation
+   */
+  Class<? extends PermissionIdEncoder> idEncoder() default PermissionIdEncoder.Identity.class;
 }

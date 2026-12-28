@@ -104,6 +104,16 @@ public class PermissionActionCheckTest {
     assertEquals("repository:delete:abc", delete.asShiroString(new Repository("abc")));
   }
 
+  @Test
+  public void testUsesEncoderForChecksAndPermissionStrings() {
+    PermissionActionCheck<Repository> delete = new PermissionActionCheck<>(
+      "repository:delete", new PermissionActionCheckInterceptor<Repository>() {}, id -> "123");
+    Repository repository = new Repository("original");
+    assertTrue(delete.isPermitted("original"));
+    delete.check(repository);
+    assertEquals("repository:delete:123", delete.asShiroString(repository));
+  }
+
   private static class Repository implements PermissionObject {
 
     private final String id;

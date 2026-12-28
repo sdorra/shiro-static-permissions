@@ -66,7 +66,15 @@ final class StaticPermissionModelBuilder {
           throw new IllegalStateException("type element is not annotated with StaticPermissions annotation");
       }
 
-      Map<String, String> permissionsWithGuards = extractGuards(processingEnv, classElement);
+      TypeMirror annotationType = processingEnv.getElementUtils().getTypeElement(StaticPermissions.class.getName()).asType();
+      Optional<? extends AnnotationMirror> annotation = classElement.getAnnotationMirrors().stream()
+              .filter(mirror -> mirror.getAnnotationType().equals(annotationType))
+              .findFirst();
+      Map<String, String> permissionsWithGuards = extractGuards(annotation);
+      String idEncoder = annotation.flatMap(mirror -> this.<DeclaredType>extractElement(mirror, "idEncoder"))
+              .map(DeclaredType::toString)
+              .filter(encoder -> !encoder.equals(PermissionIdEncoder.Identity.class.getCanonicalName()))
+              .orElse(null);
 
       String className = classElement.getSimpleName().toString();
       String packageName = getPackageName(classElement);
@@ -83,17 +91,13 @@ final class StaticPermissionModelBuilder {
               className,
               convert(staticPermissions.permissions()),
               convert(staticPermissions.globalPermissions()),
-              permissionsWithGuards
+              permissionsWithGuards,
+              idEncoder
       );
   }
 
-    private Map<String, String> extractGuards(ProcessingEnvironment processingEnv, TypeElement classElement) {
+    private Map<String, String> extractGuards(Optional<? extends AnnotationMirror> staticPermissionAnnotation) {
         Map<String, String> permissionsWithGuards = new HashMap<>();
-
-        TypeMirror staticPermissionsType = processingEnv.getElementUtils().getTypeElement(StaticPermissions.class.getName() ).asType();
-        Optional<? extends AnnotationMirror> staticPermissionAnnotation = classElement.getAnnotationMirrors()
-                .stream()
-                .filter(mirror -> mirror.getAnnotationType().equals(staticPermissionsType)).findFirst();
 
         staticPermissionAnnotation
                 .flatMap(annotationMirror -> this.<Collection<AnnotationMirror>>extractElement(annotationMirror, "guards"))
