@@ -39,6 +39,7 @@ public final class PermissionActionCheck<T extends PermissionObject> {
 
   private final String prefix;
   private final Subject subject;
+  private final PermissionIdEncoder idEncoder;
 
   private final PermissionActionCheckInterceptor<T> interceptor;
 
@@ -52,7 +53,18 @@ public final class PermissionActionCheck<T extends PermissionObject> {
   }
 
   public PermissionActionCheck(String typedAction, PermissionActionCheckInterceptor<T> interceptor) {
+    this(typedAction, interceptor, PermissionActionCheck::nullToEmpty);
+  }
+
+  /**
+   * @param typedAction the permission type and action
+   * @param interceptor the interceptor, which receives the original IDs
+   * @param idEncoder the encoder applied when building the permission string
+   */
+  public PermissionActionCheck(String typedAction, PermissionActionCheckInterceptor<T> interceptor,
+                               PermissionIdEncoder idEncoder) {
     this.prefix = typedAction.concat(Constants.SEPARATOR);
+    this.idEncoder = idEncoder;
     this.subject = SecurityUtils.getSubject();
     this.interceptor = interceptor;
   }
@@ -124,10 +136,10 @@ public final class PermissionActionCheck<T extends PermissionObject> {
    * @return shiro permission string
    */
   public String asShiroString (String id){
-    return prefix.concat(nullToEmpty(id));
+    return prefix.concat(idEncoder.encode(id));
   }
 
-  private String nullToEmpty (String id){
+  private static String nullToEmpty (String id){
     return id == null ? "" : id;
   }
 }

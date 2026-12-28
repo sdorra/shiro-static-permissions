@@ -39,6 +39,7 @@ public class StaticPermissionModel {
   private final String className;
   private final String type;
   private final String permissionObject;
+  private final String idEncoder;
   private final Collection<Action> permissions;
   private final Collection<Action> globalPermissions;
   private final boolean custom;
@@ -55,13 +56,16 @@ public class StaticPermissionModel {
    * @param permissions list of item specific permissions
    * @param globalPermissions list of global permissions
    * @param guardsForPermissions map of permissions to class names of guard implementations
+   * @param idEncoder qualified name of an explicitly configured ID encoder
    */
   StaticPermissionModel(StaticPermissions annotation, String packageName, String className, String permissionObject,
-                        Collection<Action> permissions, Collection<Action> globalPermissions, Map<String, String> guardsForPermissions) {
+                        Collection<Action> permissions, Collection<Action> globalPermissions, Map<String, String> guardsForPermissions,
+                        String idEncoder) {
     this.packageName = packageName;
     this.className = className;
     this.type = annotation.value();
     this.permissionObject = permissionObject;
+    this.idEncoder = idEncoder;
     this.permissions = permissions;
     this.globalPermissions = globalPermissions;
     this.custom = annotation.custom();
@@ -134,6 +138,10 @@ public class StaticPermissionModel {
    */
   public String getPermissionObject() {
     return permissionObject;
+  }
+
+  public String getIdEncoder() {
+    return idEncoder;
   }
 
   /**
